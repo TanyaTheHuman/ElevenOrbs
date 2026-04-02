@@ -1,0 +1,39 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --font: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg: #f2efe9;
+  --text: #1a1a1c;
+  --text-dim: rgba(26, 26, 28, 0.45);
+  --accent: rgba(90, 120, 140, 0.9);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+::selection {
+  background: rgba(155, 135, 255, 0.3);
+}
