@@ -7,20 +7,26 @@ import {
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import TextureOrb from "./TextureOrb";
+import PitchToneOrb from "./PitchToneOrb";
+import EnergyOrb from "./EnergyOrb";
 import { useTextureControl } from "../lib/useTextureControl";
+import type { ActiveOrb } from "../lib/activeOrb";
 import type { ShaderUniformControls } from "../lib/shaderUniformDefaults";
 
 interface OrbSceneProps {
+  mode: ActiveOrb;
   texture: number;
   onTextureChange: (v: number) => void;
   shaderUniforms: ShaderUniformControls;
 }
 
 function SceneContents({
+  mode,
   smoothTexture,
   tick,
   shaderUniforms,
 }: {
+  mode: ActiveOrb;
   smoothTexture: React.MutableRefObject<number>;
   tick: (delta: number) => void;
   shaderUniforms: ShaderUniformControls;
@@ -31,10 +37,14 @@ function SceneContents({
 
   return (
     <>
-      <TextureOrb
-        smoothTexture={smoothTexture}
-        shaderUniforms={shaderUniforms}
-      />
+      {mode === "texture" && (
+        <TextureOrb
+          smoothTexture={smoothTexture}
+          shaderUniforms={shaderUniforms}
+        />
+      )}
+      {mode === "pitch" && <PitchToneOrb smoothParam={smoothTexture} />}
+      {mode === "energy" && <EnergyOrb smoothParam={smoothTexture} />}
 
       <EffectComposer multisampling={0}>
         <Bloom
@@ -51,6 +61,7 @@ function SceneContents({
 }
 
 export default function OrbScene({
+  mode,
   texture,
   onTextureChange,
   shaderUniforms,
@@ -93,6 +104,7 @@ export default function OrbScene({
       >
         <color attach="background" args={["#f2efe9"]} />
         <SceneContents
+          mode={mode}
           smoothTexture={smoothTexture}
           tick={tick}
           shaderUniforms={shaderUniforms}
