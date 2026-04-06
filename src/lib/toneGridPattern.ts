@@ -7,10 +7,12 @@ const TONE_AMP_REST = 1.85;
 const SWEEP_TURB = 6.25;
 /** Max extra grit amp at x=1 — keep modest so vibration doesn’t dominate the linework. */
 const GRIT_MAX = 1.05;
+/** Scales grit displacement from pad (stronger buzz toward gritty / right). */
+const GRIT_VIBRATION_SCALE = 1.65;
 /** Grit layer baseline (scaled by `gritTurbulenceWeight` — zero at smooth / left). */
 const GRIT_BASE_PX = 0.95;
 /** Scales the grit field output (0–1) before `toneAmpGrit` — lower = calmer buzz. */
-const GRIT_FIELD_SCALE = 0.42;
+const GRIT_FIELD_SCALE = 0.52;
 /** Legacy floor when raw curve dips (mid-pad); deep visibility uses `AMP_LOW_DEEP_VISIBLE_MIN`. */
 const AMP_LOW_FLOOR = 0.42;
 /**
@@ -51,7 +53,11 @@ export function toneAmpLow(y: number, x?: number): number {
 
 /** Grit / turbulence amplitude (px). Zero at smooth (left); low-frequency undulation uses `toneAmpLow` only. */
 export function toneAmpGrit(x: number): number {
-  return gritTurbulenceWeight(x) * (GRIT_BASE_PX + x * x * GRIT_MAX);
+  return (
+    gritTurbulenceWeight(x) *
+    (GRIT_BASE_PX + x * x * GRIT_MAX) *
+    GRIT_VIBRATION_SCALE
+  );
 }
 
 /** 0 at Deep (bottom), 1 at Sharp (top) — scales angular “spike” profile. */

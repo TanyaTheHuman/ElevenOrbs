@@ -1,47 +1,26 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import QuadGridPad from "../components/QuadGridPad";
-import SegmentedControl from "../components/SegmentedControl";
-import VoiceGridSliders from "../components/VoiceGridSliders";
-import {
-  VOICE_GRID_SPECS,
-  VOICE_LAB_SEGMENTS,
-  createInitialVoiceLabState,
-  type VoiceLabPanel,
-} from "../lib/voiceGridConfig";
+import { VOICE_GRID_SPECS } from "../lib/voiceGridConfig";
 import { getVoicePromptHint } from "../lib/voicePromptHint";
 
-export default function PlaygroundPage() {
-  const initial = useMemo(() => createInitialVoiceLabState(), []);
-  const [panel, setPanel] = useState<VoiceLabPanel>("tone");
-  const [pads, setPads] = useState(initial.pads);
-  const [sliders, setSliders] = useState(initial.sliders);
+const toneSpec = VOICE_GRID_SPECS.tone;
 
-  const spec = VOICE_GRID_SPECS[panel];
+export default function PlaygroundPage() {
+  const [pad, setPad] = useState({ x: 0.5, y: 0.5 });
+
+  const neutralToneSliders = useMemo(() => {
+    const s: Record<string, number> = {};
+    for (const spec of toneSpec.sliders) {
+      s[spec.key] = 0.5;
+    }
+    return s;
+  }, []);
 
   const promptHint = useMemo(
-    () =>
-      getVoicePromptHint(panel, pads[panel], sliders[panel]),
-    [panel, pads, sliders]
+    () => getVoicePromptHint("tone", pad, neutralToneSliders),
+    [pad, neutralToneSliders]
   );
-
-  const setPad = (next: { x: number; y: number }) => {
-    setPads((p) => ({ ...p, [panel]: next }));
-  };
-
-  const setSlider = (key: string, value: number) => {
-    setSliders((s) => ({
-      ...s,
-      [panel]: { ...s[panel], [key]: value },
-    }));
-  };
-
-  const gridTitle =
-    panel === "tone"
-      ? "Tone — physical instrument"
-      : panel === "delivery"
-        ? "Delivery — how the voice is used"
-        : "Personality — social vibe";
 
   return (
     <div className="voice-lab">
@@ -51,46 +30,30 @@ export default function PlaygroundPage() {
 
       <div className="voice-lab__inner">
         <header className="voice-lab__header">
-          <h1 className="voice-lab__h1">Voice characteristics</h1>
+          <h1 className="voice-lab__h1">Tone grid</h1>
           <p className="voice-lab__lede">
-            Drag the dot in each grid. Switch categories to explore tone,
-            delivery, and personality.
+            Drag the dot to explore different tonal characteristics
           </p>
-          <SegmentedControl<VoiceLabPanel>
-            value={panel}
-            onChange={setPanel}
-            segments={VOICE_LAB_SEGMENTS}
-            ariaLabel="Characteristic category"
-          />
         </header>
 
-        <section className="voice-lab__section" aria-labelledby="grid-heading">
-          <h2 id="grid-heading" className="voice-lab__h2">
-            {gridTitle}
-          </h2>
+        <section className="voice-lab__section" aria-label="Tone grid">
           <QuadGridPad
-            spec={spec.grid}
-            x={pads[panel].x}
-            y={pads[panel].y}
+            spec={toneSpec.grid}
+            x={pad.x}
+            y={pad.y}
             onChange={setPad}
-            ariaLabel={`${panel} grid`}
-            toneLinework={panel === "tone"}
+            ariaLabel="Tone grid"
+            toneLinework
           />
-          <div
-            className="voice-lab__prompt-box"
+          <aside
+            className="voice-lab__prompt"
             aria-live="polite"
             aria-atomic="true"
-            aria-label="Voice prompt"
+            aria-label="Generated voice prompt"
           >
             <p className="voice-lab__prompt-text">{promptHint}</p>
-          </div>
+          </aside>
         </section>
-
-        <VoiceGridSliders
-          sliders={spec.sliders}
-          values={sliders[panel]}
-          onChange={setSlider}
-        />
       </div>
     </div>
   );

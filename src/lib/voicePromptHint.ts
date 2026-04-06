@@ -20,7 +20,7 @@ export const VOICE_PROMPT_DEFAULTS: Record<VoiceLabPanel, string> = {
   tone:
     "A standard, mid-range female voice with a clean and balanced texture. Natural and clear timbre perfectly between sharp and deep with no noticeable grit or rasp.",
   delivery:
-    "Delivery sits evenly between quiet and bold, and between robotic control and animated expression. Pacing, emphasis, articulation, and rhythm are balanced with no strong lean in any direction.",
+    "Delivery sits evenly between quiet and bold, and between animated expression and robotic control. Pacing, emphasis, articulation, and rhythm are balanced with no strong lean in any direction.",
   personality:
     "Personality reads as evenly warm and serious, casual and formal at once—approachable without being flippant, composed without feeling cold. Cheekiness, charisma, and intensity all sit at a comfortable middle.",
 };
@@ -77,7 +77,7 @@ function toneFromPadAndSliders(
     texture =
       "a clean and balanced texture with no strong lean toward smooth or grit";
   } else if (gx < 0) {
-    texture = `${strength(Math.abs(gx)).toLowerCase()} smooth, clean articulation with minimal rasp`;
+    texture = `${strength(Math.abs(gx)).toLowerCase()} leaning toward smooth, clean articulation with minimal rasp`;
   } else {
     texture = `${strength(gx).toLowerCase()} gritty, textured grain and rasp`;
   }
@@ -121,11 +121,11 @@ function deliveryFromPadAndSliders(
 
   let expr: string;
   if (nearCenter(pad.y)) {
-    expr = "expression balanced between robotic control and animated life";
+    expr = "expression balanced between animated life and robotic control";
   } else if (gy < 0) {
-    expr = `${strength(Math.abs(gy)).toLowerCase()} controlled, steady delivery`;
+    expr = `${strength(Math.abs(gy)).toLowerCase()} animated, expressive delivery`;
   } else {
-    expr = `${strength(gy).toLowerCase()} animated, expressive delivery`;
+    expr = `${strength(gy).toLowerCase()} controlled, steady delivery`;
   }
 
   const head = `Delivery sits ${vol}, with ${expr}.`;

@@ -38,8 +38,8 @@ export const VOICE_GRID_SPECS: Record<
   },
   delivery: {
     grid: {
-      top: "Robotic",
-      bottom: "Animated",
+      top: "Animated",
+      bottom: "Robotic",
       left: "Quiet",
       right: "Bold",
     },

@@ -183,10 +183,6 @@ body,
   margin-bottom: 1.25rem;
 }
 
-.voice-lab__header .segmented {
-  margin-top: 1rem;
-}
-
 .voice-lab__h1 {
   font-size: 1.25rem;
   font-weight: 600;
@@ -216,24 +212,26 @@ body,
   margin-bottom: 0.75rem;
 }
 
-/* Same width as .quad-grid__plot (max 400px), reference card styling */
-.voice-lab__prompt-box {
+/* Prompt — plain box, grid width */
+.voice-lab__prompt {
   width: 100%;
   max-width: 400px;
-  margin: 1rem auto 0;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid #d1d1d1;
-  background: #ffffff;
+  margin: 1.25rem auto 0;
+  padding: 12px 14px;
   box-sizing: border-box;
+  background: #ffffff;
+  border: 0.5px solid rgba(26, 26, 28, 0.1);
+  border-radius: 8px;
 }
 
 .voice-lab__prompt-text {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #555555;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: rgba(26, 26, 28, 0.78);
   margin: 0;
   text-align: left;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .quad-grid {
@@ -263,7 +261,8 @@ body,
   touch-action: none;
 }
 
-.quad-grid__tone-canvas {
+.quad-grid__tone-canvas,
+.quad-grid__delivery-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -271,6 +270,7 @@ body,
   pointer-events: none;
   z-index: 0;
 }
+
 
 .quad-grid__svg {
   position: absolute;
