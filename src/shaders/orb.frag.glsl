@@ -26,7 +26,8 @@ float hash21(vec2 p) {
 }
 
 // Soft mesh-gradient + metaball accents on the sphere; motion scales with (1 - rasp).
-vec3 meshGradientColor(vec3 wn, float t, float time, float driftMul) {
+// py: 0 Sharp (top) — livelier motion; 1 Deep (bottom) — calmer, softer.
+vec3 meshGradientColor(vec3 wn, float t, float time, float driftMul, float py) {
   float s = clamp(1.0 - t, 0.0, 1.0);
   vec3 cDeep = vec3(0.0588, 0.1843, 0.2824);
   vec3 cMid = vec3(0.0902, 0.2588, 0.4784);
@@ -35,6 +36,7 @@ vec3 meshGradientColor(vec3 wn, float t, float time, float driftMul) {
   vec3 cPale = vec3(0.6863, 0.7373, 0.8275);
 
   float motion = time * driftMul * mix(0.36, 0.17, t);
+  motion *= mix(1.18, 0.82, py);
   float m2 = motion * 0.74;
   float m3 = motion * 1.1;
 
@@ -75,15 +77,17 @@ void main() {
   float t = uTexture;
   float py = uPadY;
   float patchScale = mix(0.32, 0.68, t) * uPatchScaleMul;
+  patchScale *= mix(1.06, 0.94, py);
   float drift = uTime * mix(0.0035, 0.008, t) * uDriftMul;
   drift *= mix(1.48, 1.0, t);
-  drift *= mix(1.14, 0.9, py);
+  drift *= mix(1.22, 0.82, py);
 
   vec3 warp = vec3(
     snoise(wn * 0.38 + vec3(drift * 0.6, drift * 0.45, 1.7)),
     snoise(wn * 0.38 + vec3(4.0, drift * 0.5, drift * 0.35)),
     snoise(wn * 0.38 + vec3(drift * 0.25, 2.0, drift * 0.55))
   ) * mix(0.32, 0.48, t) * uWarpMul;
+  warp *= mix(1.14, 0.86, py);
 
   vec3 pMain = wn * patchScale + warp;
   float lowOct = mix(1.4, 2.1, t);
@@ -101,7 +105,8 @@ void main() {
   n = clamp(n, 0.0, 1.0);
   // Light contrast only — enough for visible patches, not posterised steps
   n = pow(n, mix(0.98, 1.06, t));
-  n = (n - 0.5) * mix(1.18, 1.32, t) * uContrastMul + 0.5;
+  float contrastMul = uContrastMul * mix(1.1, 0.92, py);
+  n = (n - 0.5) * mix(1.18, 1.32, t) * contrastMul + 0.5;
   n = clamp(n, 0.0, 1.0);
 
   // Sampled palette (#0F2F48 → #17427A → #34A0D1 → #7FA6C5 → #AFBCD3)
@@ -118,19 +123,21 @@ void main() {
   col = mix(col, cSoft, smoothstep(2.0, 3.0, u));
   col = mix(col, cPale, smoothstep(3.0, 4.0, u));
 
-  vec3 colMesh = meshGradientColor(wn, t, uTime, uDriftMul);
+  vec3 colMesh = meshGradientColor(wn, t, uTime, uDriftMul, py);
   float meshBlend = pow(clamp(1.0 - t, 0.0, 1.0), 1.15) * 0.9;
-  meshBlend *= mix(1.0, 0.88, py);
+  meshBlend *= mix(1.08, 0.78, py);
   col = mix(col, colMesh, meshBlend);
 
   float facing = max(dot(N, V), 0.0);
   float coreShade = mix(0.32, 0.92, pow(1.0 - facing, 0.38));
+  coreShade *= mix(1.06, 0.94, 1.0 - py);
   col *= coreShade;
 
   float vertical = abs(wn.y);
   float polarRim = pow(vertical, 0.35);
   vec3 rimLight = mix(cMid, cBright, 0.55);
-  col += rimLight * (1.0 - polarRim) * uRimStrength;
+  float rimAmt = uRimStrength * mix(1.2, 0.78, py);
+  col += rimLight * (1.0 - polarRim) * rimAmt;
 
   float fresnel = pow(1.0 - facing, 2.2);
   col += mix(cBright, cSoft, 0.4) * fresnel * uFresnelStrength;
@@ -148,6 +155,7 @@ void main() {
   float grainScr = (g4 * 0.65 + g5 * 0.35) - 0.5;
 
   float grainAmt = mix(0.05, 0.09, t) * uGrainMul;
+  grainAmt *= mix(1.06, 0.88, py);
   col += grainObj * grainAmt;
   col += grainScr * (grainAmt * 0.35);
 

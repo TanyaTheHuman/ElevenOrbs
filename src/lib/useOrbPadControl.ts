@@ -7,11 +7,10 @@ import {
 
 const SPRING_STIFFNESS = 8;
 const SPRING_DAMPING = 4;
-/** Inset from pad edges (matches quad-grid feel; avoids sticking to rim). */
-const PAD_MARGIN = 0.02;
 
-function clampPad(v: number): number {
-  return Math.min(1 - PAD_MARGIN, Math.max(PAD_MARGIN, v));
+/** Full 0–1 so Smooth (left) and Sharp/Deep extremes match the grid. */
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
 }
 
 interface UseOrbPadControlOptions {
@@ -63,8 +62,8 @@ export function useOrbPadControl({ pad, onPadChange }: UseOrbPadControlOptions) 
       const r = el.getBoundingClientRect();
       const w = Math.max(1, r.width);
       const h = Math.max(1, r.height);
-      const nx = clampPad((clientX - r.left) / w);
-      const ny = clampPad((clientY - r.top) / h);
+      const nx = clamp01((clientX - r.left) / w);
+      const ny = clamp01((clientY - r.top) / h);
       targetX.current = nx;
       targetY.current = ny;
       onPadChange({ x: nx, y: ny });
