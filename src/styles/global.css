@@ -16,6 +16,7 @@
   --segment-active-text: #202020;
   --segment-inactive-text: #bbbbbb;
   --segment-pill: #ffffff;
+  --voice-grid-plot-bg: #eceae4;
 }
 
 html,
@@ -98,6 +99,7 @@ body,
 .voice-studio-page .orb-view-frame {
   flex: 1;
   min-height: 0;
+  background: var(--voice-grid-plot-bg);
 }
 
 .voice-studio-page__prompt {
@@ -358,7 +360,7 @@ body,
   width: 100%;
   max-width: 400px;
   aspect-ratio: 1;
-  background: #eceae4;
+  background: var(--voice-grid-plot-bg);
   border-radius: 14px;
   border: 1px solid rgba(26, 26, 28, 0.08);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);

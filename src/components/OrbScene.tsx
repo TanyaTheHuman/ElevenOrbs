@@ -1,13 +1,8 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  EffectComposer,
-  Bloom,
-  Vignette,
-  ToneMapping,
-} from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import TextureOrb from "./TextureOrb";
 import { useOrbPadControl } from "../lib/useOrbPadControl";
+import { VOICE_GRID_PLOT_BG } from "../lib/uiColors";
 import type { ShaderUniformControls } from "../lib/shaderUniformDefaults";
 
 interface OrbSceneProps {
@@ -39,6 +34,7 @@ function SceneContents({
         shaderUniforms={shaderUniforms}
       />
 
+      {/* Bloom only: Vignette + screen ToneMapping darkened the clear colour vs CSS grid */}
       <EffectComposer multisampling={0}>
         <Bloom
           intensity={0.12}
@@ -46,8 +42,6 @@ function SceneContents({
           luminanceSmoothing={0.94}
           mipmapBlur
         />
-        <Vignette eskil={false} offset={0.2} darkness={0.35} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </>
   );
@@ -100,7 +94,7 @@ export default function OrbScene({
           onPointerUp();
         }}
       >
-        <color attach="background" args={["#f2efe9"]} />
+        <color attach="background" args={[VOICE_GRID_PLOT_BG]} />
         <SceneContents
           smoothPadX={smoothPadX}
           smoothPadY={smoothPadY}
