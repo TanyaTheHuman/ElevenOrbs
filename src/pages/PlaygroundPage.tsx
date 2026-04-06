@@ -74,6 +74,7 @@ export default function PlaygroundPage() {
             y={pads[panel].y}
             onChange={setPad}
             ariaLabel={`${panel} grid`}
+            toneLinework={panel === "tone"}
           />
           <div
             className="voice-lab__prompt-box"

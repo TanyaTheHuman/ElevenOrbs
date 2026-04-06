@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import type { GridSpec } from "../lib/voiceGridConfig";
+import ToneGridLinework from "./ToneGridLinework";
 
 export interface QuadGridPadProps {
   spec: GridSpec;
@@ -12,6 +13,8 @@ export interface QuadGridPadProps {
   y: number;
   onChange: (next: { x: number; y: number }) => void;
   ariaLabel: string;
+  /** Tone tab: animated concentric linework driven by pad position */
+  toneLinework?: boolean;
 }
 
 const DOT_PX = 28;
@@ -22,6 +25,7 @@ export default function QuadGridPad({
   y,
   onChange,
   ariaLabel,
+  toneLinework = false,
 }: QuadGridPadProps) {
   const innerRef = useRef<HTMLDivElement>(null);
   const draggingDot = useRef(false);
@@ -124,6 +128,7 @@ export default function QuadGridPad({
           onPointerUp={onInnerPointerUp}
           onPointerCancel={onInnerPointerUp}
         >
+          {toneLinework ? <ToneGridLinework x={x} y={y} /> : null}
           <svg
             className="quad-grid__svg"
             viewBox="0 0 100 100"
