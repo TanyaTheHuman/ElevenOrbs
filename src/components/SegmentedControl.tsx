@@ -1,13 +1,23 @@
 import { useCallback, useId, type KeyboardEvent } from "react";
-import type { ActiveOrb } from "../lib/activeOrb";
-import { ORB_SEGMENTS } from "../lib/activeOrb";
 
-interface SegmentedControlProps {
-  value: ActiveOrb;
-  onChange: (next: ActiveOrb) => void;
+export interface SegmentItem<T extends string> {
+  id: T;
+  label: string;
 }
 
-export default function SegmentedControl({ value, onChange }: SegmentedControlProps) {
+interface SegmentedControlProps<T extends string> {
+  value: T;
+  onChange: (next: T) => void;
+  segments: readonly SegmentItem<T>[];
+  ariaLabel: string;
+}
+
+export default function SegmentedControl<T extends string>({
+  value,
+  onChange,
+  segments,
+  ariaLabel,
+}: SegmentedControlProps<T>) {
   const baseId = useId();
 
   const onSegmentKeyDown = useCallback(
@@ -15,20 +25,19 @@ export default function SegmentedControl({ value, onChange }: SegmentedControlPr
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       const dir = e.key === "ArrowRight" ? 1 : -1;
-      const next =
-        (index + dir + ORB_SEGMENTS.length) % ORB_SEGMENTS.length;
-      onChange(ORB_SEGMENTS[next].id);
+      const next = (index + dir + segments.length) % segments.length;
+      onChange(segments[next].id);
       requestAnimationFrame(() => {
-        document.getElementById(`${baseId}-${ORB_SEGMENTS[next].id}`)?.focus();
+        document.getElementById(`${baseId}-${segments[next].id}`)?.focus();
       });
     },
-    [baseId, onChange]
+    [baseId, onChange, segments]
   );
 
   return (
-    <div className="segmented" role="tablist" aria-label="Voice feature">
+    <div className="segmented" role="tablist" aria-label={ariaLabel}>
       <div className="segmented__track">
-        {ORB_SEGMENTS.map((seg, index) => {
+        {segments.map((seg, index) => {
           const selected = value === seg.id;
           return (
             <button
