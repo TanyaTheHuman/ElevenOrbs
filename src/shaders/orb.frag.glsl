@@ -1,5 +1,7 @@
 uniform float uTime;
 uniform float uTexture;
+/** 0 = Sharp (top of pad), 1 = Deep (bottom) — matches tone grid y-axis */
+uniform float uPadY;
 uniform float uPatchScaleMul;
 uniform float uDriftMul;
 uniform float uWarpMul;
@@ -71,9 +73,11 @@ void main() {
   vec3 wn = normalize(vWorldNormal);
 
   float t = uTexture;
+  float py = uPadY;
   float patchScale = mix(0.32, 0.68, t) * uPatchScaleMul;
   float drift = uTime * mix(0.0035, 0.008, t) * uDriftMul;
   drift *= mix(1.48, 1.0, t);
+  drift *= mix(1.14, 0.9, py);
 
   vec3 warp = vec3(
     snoise(wn * 0.38 + vec3(drift * 0.6, drift * 0.45, 1.7)),
@@ -116,6 +120,7 @@ void main() {
 
   vec3 colMesh = meshGradientColor(wn, t, uTime, uDriftMul);
   float meshBlend = pow(clamp(1.0 - t, 0.0, 1.0), 1.15) * 0.9;
+  meshBlend *= mix(1.0, 0.88, py);
   col = mix(col, colMesh, meshBlend);
 
   float facing = max(dot(N, V), 0.0);

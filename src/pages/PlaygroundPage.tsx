@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import QuadGridPad from "../components/QuadGridPad";
 import { VOICE_GRID_SPECS } from "../lib/voiceGridConfig";
 import { getVoicePromptHint } from "../lib/voicePromptHint";
@@ -24,10 +23,6 @@ export default function PlaygroundPage() {
 
   return (
     <div className="voice-lab">
-      <Link className="page-nav page-nav--corner voice-lab__back" to="/">
-        ← Voice Studio
-      </Link>
-
       <div className="voice-lab__inner">
         <header className="voice-lab__header">
           <h1 className="voice-lab__h1">Tone grid</h1>

@@ -7,27 +7,23 @@ import {
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import TextureOrb from "./TextureOrb";
-import PitchToneOrb from "./PitchToneOrb";
-import EnergyOrb from "./EnergyOrb";
-import { useTextureControl } from "../lib/useTextureControl";
-import type { ActiveOrb } from "../lib/activeOrb";
+import { useOrbPadControl } from "../lib/useOrbPadControl";
 import type { ShaderUniformControls } from "../lib/shaderUniformDefaults";
 
 interface OrbSceneProps {
-  mode: ActiveOrb;
-  texture: number;
-  onTextureChange: (v: number) => void;
+  pad: { x: number; y: number };
+  onPadChange: (next: { x: number; y: number }) => void;
   shaderUniforms: ShaderUniformControls;
 }
 
 function SceneContents({
-  mode,
-  smoothTexture,
+  smoothPadX,
+  smoothPadY,
   tick,
   shaderUniforms,
 }: {
-  mode: ActiveOrb;
-  smoothTexture: React.MutableRefObject<number>;
+  smoothPadX: React.MutableRefObject<number>;
+  smoothPadY: React.MutableRefObject<number>;
   tick: (delta: number) => void;
   shaderUniforms: ShaderUniformControls;
 }) {
@@ -37,14 +33,11 @@ function SceneContents({
 
   return (
     <>
-      {mode === "texture" && (
-        <TextureOrb
-          smoothTexture={smoothTexture}
-          shaderUniforms={shaderUniforms}
-        />
-      )}
-      {mode === "pitch" && <PitchToneOrb smoothParam={smoothTexture} />}
-      {mode === "energy" && <EnergyOrb smoothParam={smoothTexture} />}
+      <TextureOrb
+        smoothPadX={smoothPadX}
+        smoothPadY={smoothPadY}
+        shaderUniforms={shaderUniforms}
+      />
 
       <EffectComposer multisampling={0}>
         <Bloom
@@ -61,17 +54,22 @@ function SceneContents({
 }
 
 export default function OrbScene({
-  mode,
-  texture,
-  onTextureChange,
+  pad,
+  onPadChange,
   shaderUniforms,
 }: OrbSceneProps) {
-  const { smoothTexture, tick, onPointerDown, onPointerMove, onPointerUp } =
-    useTextureControl({ texture, onTextureChange });
+  const {
+    containerRef,
+    smoothPadX,
+    smoothPadY,
+    tick,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+  } = useOrbPadControl({ pad, onPadChange });
 
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
-      {/* Pointer handlers must live on <Canvas> — R3F owns the inner canvas; parent div often never receives usable pointer events */}
+    <div ref={containerRef} style={{ position: "absolute", inset: 0 }}>
       <Canvas
         camera={{ position: [0, 0, 3.6], fov: 42 }}
         gl={{
@@ -104,8 +102,8 @@ export default function OrbScene({
       >
         <color attach="background" args={["#f2efe9"]} />
         <SceneContents
-          mode={mode}
-          smoothTexture={smoothTexture}
+          smoothPadX={smoothPadX}
+          smoothPadY={smoothPadY}
           tick={tick}
           shaderUniforms={shaderUniforms}
         />

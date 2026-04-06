@@ -9,12 +9,16 @@ import {
 } from "../lib/shaderUniformDefaults";
 
 interface TextureOrbProps {
-  smoothTexture: React.MutableRefObject<number>;
+  /** Smooth→Gritty (left→right), same as grid x */
+  smoothPadX: React.MutableRefObject<number>;
+  /** Sharp→Deep (top→bottom), same as grid y */
+  smoothPadY: React.MutableRefObject<number>;
   shaderUniforms: ShaderUniformControls;
 }
 
 export default function TextureOrb({
-  smoothTexture,
+  smoothPadX,
+  smoothPadY,
   shaderUniforms,
 }: TextureOrbProps) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
@@ -24,6 +28,7 @@ export default function TextureOrb({
     () => ({
       uTime: { value: 0 },
       uTexture: { value: 0.35 },
+      uPadY: { value: 0.5 },
       uPatchScaleMul: { value: d.patchScaleMul },
       uDriftMul: { value: d.driftMul },
       uWarpMul: { value: d.warpMul },
@@ -46,7 +51,8 @@ export default function TextureOrb({
     const def = d;
 
     u.uTime.value += delta * (s.timeScale ?? def.timeScale);
-    u.uTexture.value = smoothTexture.current;
+    u.uTexture.value = smoothPadX.current;
+    u.uPadY.value = smoothPadY.current;
     u.uPatchScaleMul.value = s.patchScaleMul ?? def.patchScaleMul;
     u.uDriftMul.value = s.driftMul ?? def.driftMul;
     u.uWarpMul.value = s.warpMul ?? def.warpMul;
