@@ -135,9 +135,9 @@ export const TONE_R_MIN_FRAC = 0.02;
  */
 export const TONE_RING_STEP_FRAC = 0.1;
 
-const TONE_LINE_WIDTH_BASE = 0.85;
+const TONE_LINE_WIDTH_BASE = 0.92;
 /** Extra stroke at Deep (y=1) vs Sharp (y=0) */
-export const TONE_LINE_WIDTH_Y_MAX_BONUS = 0.78;
+export const TONE_LINE_WIDTH_Y_MAX_BONUS = 1.65;
 
 /** Stroke width (CSS px): thickest at bottom of pad (Deep), thinnest at top (Sharp). */
 export function toneLineWidthFromY(y: number): number {
