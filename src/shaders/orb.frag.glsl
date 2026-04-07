@@ -142,6 +142,13 @@ void main() {
   float fresnel = pow(1.0 - facing, 2.2);
   col += mix(cBright, cSoft, 0.4) * fresnel * uFresnelStrength;
 
+  // Strongly darken towards Deep (pad bottom): lower brightness + extra tonal compression.
+  float deepWeight = smoothstep(0.2, 1.0, py);
+  float deepDarken = mix(1.0, 0.35, deepWeight);
+  col *= deepDarken;
+  float deepGamma = mix(1.0, 1.85, deepWeight);
+  col = pow(max(col, vec3(0.0)), vec3(deepGamma));
+
   // --- Film grain: object-space (locked to surface, no time = no shimmer) + fine screen layer ---
   vec2 gBase = wn.xy * 420.0 + wn.yz * 260.0 + wn.xz * 180.0;
   float g1 = hash21(gBase);
